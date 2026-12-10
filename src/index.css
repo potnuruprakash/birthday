@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --color-night: #080611;
+  --color-twilight: #151024;
+  --color-lavender: #B99AFF;
+  --color-blush: #F3B6D2;
+  --color-starlight: #FFF8FF;
+  --color-mist: #B9ADC9;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #080611;
+  --bg-secondary: #151024;
+  --accent-lavender: #B99AFF;
+  --accent-pink: #F3B6D2;
+  --text-primary: #FFF8FF;
+  --text-muted: #B9ADC9;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Selective glassmorphism */
+.glass-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 248, 255, 0.06) 0%,
+    rgba(185, 154, 255, 0.04) 50%,
+    rgba(21, 16, 36, 0.72) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(185, 154, 255, 0.18);
+  box-shadow:
+    0 20px 50px rgba(4, 2, 10, 0.55),
+    inset 0 1px 0 rgba(255, 248, 255, 0.08);
+}
+
+.glass-pill {
+  background: rgba(21, 16, 36, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(185, 154, 255, 0.25);
+  box-shadow: 0 8px 28px rgba(8, 6, 17, 0.65);
+}
+
+/* Glowing text and buttons */
+.glow-text {
+  text-shadow:
+    0 0 24px rgba(185, 154, 255, 0.35),
+    0 0 48px rgba(243, 182, 210, 0.18);
+}
+
+.glow-button {
+  box-shadow:
+    0 0 25px rgba(185, 154, 255, 0.28),
+    0 0 60px rgba(243, 182, 210, 0.14),
+    inset 0 1px 1px rgba(255, 248, 255, 0.3);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.glow-button:hover {
+  box-shadow:
+    0 0 34px rgba(185, 154, 255, 0.45),
+    0 0 75px rgba(243, 182, 210, 0.25),
+    inset 0 1px 1px rgba(255, 248, 255, 0.45);
+}
+
+/* Keyframe animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1.5deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes flicker {
+  0%, 100% {
+    transform: scale(1) rotate(-1deg);
+    opacity: 0.95;
+  }
+  25% {
+    transform: scale(1.06, 0.96) rotate(2deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.95, 1.08) rotate(-2deg);
+    opacity: 0.9;
+  }
+  75% {
+    transform: scale(1.04, 0.98) rotate(1deg);
+    opacity: 1;
+  }
+}
+
+@keyframes butterflyWingLeft {
+  0%, 100% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(58deg);
+  }
+}
+
+@keyframes butterflyWingRight {
+  0%, 100% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(-58deg);
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    opacity: 0.7;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-34px) scale(1.6);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4.5s ease-in-out infinite;
+}
+
+.animate-flame {
+  transform-origin: bottom center;
+  animation: flicker 1.6s ease-in-out infinite;
+}
+
+.animate-wing-left {
+  transform-origin: right center;
+  animation: butterflyWingLeft 0.85s ease-in-out infinite;
+}
+
+.animate-wing-right {
+  transform-origin: left center;
+  animation: butterflyWingRight 0.85s ease-in-out infinite;
+}
+
+.animate-smoke {
+  animation: smokeRise 1.6s ease-out forwards;
+}
+
+/* 3D Gift Box Utilities */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080611;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(185, 154, 255, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(185, 154, 255, 0.45);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-float-slow,
+  .animate-pulse-glow,
+  .animate-flame,
+  .animate-wing-left,
+  .animate-wing-right {
+    animation: none !important;
+  }
+}
