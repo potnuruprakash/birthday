@@ -19,7 +19,7 @@ export const birthdayContent = {
 
   // Section 1: Mysterious Welcome Screen
   welcome: {
-    introLine: "Hey, someone special...",
+    introLine: "Hey, Kumari....",
     revealLine: "I made something just for you.",
     ctaLabel: "Open Your Surprise ✨",
   },
