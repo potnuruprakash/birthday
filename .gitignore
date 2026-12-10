@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Private portrait asset (keep out of Git)
+public/images/bestie-portrait.jpg

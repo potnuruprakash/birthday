@@ -7,6 +7,7 @@ import WelcomeScreen from './components/WelcomeScreen';
 import GiftReveal from './components/GiftReveal';
 import { birthdayContent } from './data/birthdayContent';
 
+const PortraitSpotlight = lazy(() => import('./components/PortraitSpotlight'));
 const BirthdayLetter = lazy(() => import('./components/BirthdayLetter'));
 const SpecialReasons = lazy(() => import('./components/SpecialReasons'));
 const StarUniverse = lazy(() => import('./components/StarUniverse'));
@@ -79,6 +80,8 @@ export default function App() {
                   </div>
                 }
               >
+                <SectionDivider />
+                <PortraitSpotlight />
                 <SectionDivider />
                 <BirthdayLetter />
                 <SectionDivider />

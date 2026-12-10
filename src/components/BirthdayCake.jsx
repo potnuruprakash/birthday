@@ -5,13 +5,13 @@ import { birthdayContent } from '../data/birthdayContent';
 import { GlowingButterfly, NightFlower } from './BotanicalAccents';
 
 /**
- * Section 6: Final birthday celebration with an illustrated SVG/CSS cake,
- * glowing candles that can be blown out, confetti trigger, final message,
- * and a restart button.
+ * Section 7: Final birthday celebration with an illustrated SVG/CSS cake,
+ * glowing candles that can be blown out, confetti trigger, portrait in a
+ * glassmorphism frame, final message, and a restart button.
  */
 export default function BirthdayCake({ onBlowCandles, onRestart }) {
   const [candlesOut, setCandlesOut] = useState(false);
-  const { celebration } = birthdayContent;
+  const { celebration, portraitImage, portraitAlt } = birthdayContent;
 
   const handleBlow = () => {
     if (candlesOut) return;
@@ -31,7 +31,7 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] transition-all duration-1000 ${
-          candlesOut ? 'bg-[#F3B6D2]/20' : 'bg-[#B99AFF]/15'
+          candlesOut ? 'bg-[#F3B6D2]/22' : 'bg-[#B99AFF]/15'
         }`}
       />
 
@@ -118,7 +118,6 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
                   />
                 </g>
               ) : (
-                /* Smoke puff when blown out */
                 <circle
                   cx={cx}
                   cy="48"
@@ -173,25 +172,49 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
         ) : (
           <motion.div
             key="final-message"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            initial={{ opacity: 0, y: 26, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="glass-card relative z-10 mt-6 max-w-2xl rounded-3xl p-8 sm:p-12"
+            className="glass-card relative z-10 mt-6 flex max-w-2xl flex-col items-center rounded-3xl p-8 sm:p-12"
           >
-            <div className="mb-5 flex items-center justify-center gap-4">
-              <NightFlower size={32} />
-              <GlowingButterfly size={32} color="#F3B6D2" />
-              <NightFlower size={32} />
+            {/* Portrait inside premium glassmorphism frame */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.88 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.85, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative mb-6"
+            >
+              <div
+                aria-hidden="true"
+                className="animate-pulse-glow absolute -inset-3 rounded-2xl bg-gradient-to-tr from-[#B99AFF]/35 to-[#F3B6D2]/30 blur-xl"
+              />
+              <div className="relative h-44 w-36 overflow-hidden rounded-2xl border border-[#FFF8FF]/25 bg-[#151024]/70 p-1.5 backdrop-blur-md shadow-[0_18px_45px_rgba(4,2,10,0.75)] sm:h-52 sm:w-42">
+                <img
+                  src={portraitImage}
+                  alt={portraitAlt}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full rounded-xl object-cover object-[32%_18%]"
+                />
+              </div>
+            </motion.div>
+
+            <div className="mb-4 flex items-center justify-center gap-4">
+              <NightFlower size={30} />
+              <GlowingButterfly size={30} color="#F3B6D2" />
+              <NightFlower size={30} />
             </div>
 
-            {celebration.finalLines.map((line, i) => (
-              <p
-                key={i}
-                className="text-base leading-relaxed text-[#B9ADC9] sm:text-xl"
-              >
-                {line}
-              </p>
-            ))}
+            <div className="space-y-1.5">
+              {celebration.finalLines.map((line, i) => (
+                <p
+                  key={i}
+                  className="text-base leading-relaxed text-[#B9ADC9] sm:text-xl"
+                >
+                  {line}
+                </p>
+              ))}
+            </div>
 
             <h3 className="font-editorial glow-text mt-6 bg-gradient-to-r from-[#FFF8FF] via-[#B99AFF] to-[#F3B6D2] bg-clip-text text-3xl font-semibold tracking-tight text-transparent sm:text-5xl">
               {celebration.finalHeadline}

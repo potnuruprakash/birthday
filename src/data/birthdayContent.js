@@ -12,6 +12,10 @@ export const birthdayContent = {
   recipientName: "Bestie",
   senderName: "Your Forever Friend",
 
+  // Personal portrait photograph (placed in public/images/bestie-portrait.jpg)
+  portraitImage: "/images/bestie-portrait.jpg",
+  portraitAlt: "Portrait of my best friend smiling warmly",
+
   // Optional local audio file in /public (e.g. "/music/birthday-melody.mp3").
   // Leave as null or empty string to use the built-in gentle Web Audio ambient chime.
   musicSrc: "",
@@ -19,8 +23,8 @@ export const birthdayContent = {
 
   // Section 1: Mysterious Welcome Screen
   welcome: {
-    introLine: "Hey, Kumari....",
-    revealLine: "I made something just for you.",
+    introLine: "Today, the universe celebrates YOU.",
+    revealLine: "A little world made especially for you.",
     ctaLabel: "Open Your Surprise ✨",
   },
 
@@ -29,8 +33,16 @@ export const birthdayContent = {
     prompt: "A little surprise is waiting...",
     tapHint: "Tap the gift to unwrap it",
     mainGreeting: "HAPPY BIRTHDAY, BEAUTIFUL SOUL!",
-    subheading: "Today is all about you.",
+    subheading: "Today is your day. Keep smiling and shining.",
     scrollHint: "Scroll gently to continue",
+  },
+
+  // Dedicated Portrait Section
+  portraitSection: {
+    sectionLabel: "A Moment of Light",
+    sectionTitle: "A face full of sunshine.",
+    message:
+      "Some people make the world brighter simply by being themselves. You are one of those people.",
   },
 
   // Section 3: Personal Birthday Letter
@@ -203,8 +215,9 @@ Happy Birthday, Bestie! ❤️`,
     blowButtonLabel: "Blow Out the Candles ✨",
     afterBlowHeading: "Wish Sent to the Stars",
     finalLines: [
-      "The world is a little brighter because you're in it.",
-      "Keep shining, beautiful soul.",
+      "Never stop smiling.",
+      "Never stop being the beautiful person you are.",
+      "The world is brighter with you in it.",
     ],
     finalHeadline: "HAPPY BIRTHDAY, BESTIE! ❤️",
     restartButtonLabel: "Experience the Surprise Again",
