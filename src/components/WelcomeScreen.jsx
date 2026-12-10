@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Sparkles, Star } from 'lucide-react';
 import { birthdayContent } from '../data/birthdayContent';
 import { GlowingButterfly, NightFlower } from './BotanicalAccents';
+import TeddyGuide from './TeddyGuide';
 
 /**
  * Section 1: Mysterious full-screen cinematic introduction with portrait centerpiece.
@@ -115,8 +116,14 @@ export default function WelcomeScreen({ onStart }) {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.85, delay: 1.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-9"
+          className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-5"
         >
+          <TeddyGuide
+            state="WELCOME"
+            pointDirection="right"
+            message="Psst… click here! 🧸"
+            className="shrink-0"
+          />
           <button
             type="button"
             onClick={onStart}

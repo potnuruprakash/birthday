@@ -1,22 +1,115 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Wind } from 'lucide-react';
+import { Mic, RotateCcw, Wind } from 'lucide-react';
 import { birthdayContent } from '../data/birthdayContent';
 import { GlowingButterfly, NightFlower } from './BotanicalAccents';
+import TeddyGuide from './TeddyGuide';
 
 /**
  * Section 7: Final birthday celebration with an illustrated SVG/CSS cake,
- * glowing candles that can be blown out, confetti trigger, portrait in a
- * glassmorphism frame, final message, and a restart button.
+ * TeddyGuide blowing toward the candles, optional user-initiated mic blow
+ * detection, confetti trigger, portrait in a glassmorphism frame, and restart.
  */
 export default function BirthdayCake({ onBlowCandles, onRestart }) {
   const [candlesOut, setCandlesOut] = useState(false);
+  const [teddyState, setTeddyState] = useState('BREATHING');
+  const [micStatus, setMicStatus] = useState('idle'); // 'idle' | 'listening' | 'unavailable'
+  const micCleanupRef = useRef(null);
   const { celebration, portraitImage, portraitAlt } = birthdayContent;
 
-  const handleBlow = () => {
-    if (candlesOut) return;
-    setCandlesOut(true);
-    onBlowCandles?.();
+  const stopMicrophone = useCallback(() => {
+    if (micCleanupRef.current) {
+      micCleanupRef.current();
+      micCleanupRef.current = null;
+    }
+  }, []);
+
+  const handleBlow = useCallback(() => {
+    setCandlesOut((prev) => {
+      if (prev) return prev;
+      onBlowCandles?.();
+      return true;
+    });
+    stopMicrophone();
+    setMicStatus('idle');
+  }, [onBlowCandles, stopMicrophone]);
+
+  // Alternate teddy between BREATHING (inhale) and BLOWING toward the candles
+  useEffect(() => {
+    if (candlesOut) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setTeddyState((prev) => (prev === 'BREATHING' ? 'BLOWING' : 'BREATHING'));
+    }, 2200);
+
+    return () => window.clearInterval(intervalId);
+  }, [candlesOut]);
+
+  useEffect(() => {
+    return () => stopMicrophone();
+  }, [stopMicrophone]);
+
+  const enableMicToBlow = async () => {
+    if (candlesOut || micStatus === 'listening') return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setMicStatus('unavailable');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) {
+        stream.getTracks().forEach((t) => t.stop());
+        setMicStatus('unavailable');
+        return;
+      }
+
+      const ctx = new AudioCtx();
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
+      let rafId = null;
+      let consecutiveBlowFrames = 0;
+
+      setMicStatus('listening');
+
+      const cleanup = () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        stream.getTracks().forEach((t) => t.stop());
+        ctx.close().catch(() => {});
+      };
+      micCleanupRef.current = cleanup;
+
+      const checkVolume = () => {
+        analyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i += 1) {
+          sum += dataArray[i];
+        }
+        const avg = sum / dataArray.length;
+
+        if (avg > 42) {
+          consecutiveBlowFrames += 1;
+          if (consecutiveBlowFrames >= 6) {
+            handleBlow();
+            return;
+          }
+        } else {
+          consecutiveBlowFrames = Math.max(0, consecutiveBlowFrames - 1);
+        }
+
+        rafId = window.requestAnimationFrame(checkVolume);
+      };
+
+      rafId = window.requestAnimationFrame(checkVolume);
+    } catch {
+      setMicStatus('unavailable');
+    }
   };
 
   const candlePositions = [88, 120, 152];
@@ -30,8 +123,9 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
       {/* Ambient celebration glow */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] transition-all duration-1000 ${candlesOut ? 'bg-[#F3B6D2]/22' : 'bg-[#B99AFF]/15'
-          }`}
+        className={`pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] transition-all duration-1000 ${
+          candlesOut ? 'bg-[#F3B6D2]/22' : 'bg-[#B99AFF]/15'
+        }`}
       />
 
       <motion.div
@@ -49,8 +143,19 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
         </h2>
       </motion.div>
 
-      {/* Illustrated SVG Birthday Cake */}
-      <div className="relative z-10 my-4 flex flex-col items-center">
+      {/* Teddy Guide + Illustrated SVG Birthday Cake */}
+      <div className="relative z-10 my-4 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-8">
+        <TeddyGuide
+          state={candlesOut ? 'CELEBRATING' : teddyState}
+          pointDirection="right"
+          message={
+            candlesOut
+              ? 'Yay! Your wish is on its way! 💗'
+              : 'Come on! Make a wish and blow the candles! 🧸💨'
+          }
+          className="shrink-0"
+        />
+
         <svg
           width="240"
           height="220"
@@ -62,7 +167,7 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
               ? 'Birthday cake with candles blown out'
               : 'Birthday cake with glowing candles'
           }
-          className="drop-shadow-[0_24px_45px_rgba(4,2,10,0.85)]"
+          className="shrink-0 drop-shadow-[0_24px_45px_rgba(4,2,10,0.85)]"
         >
           {/* Plate */}
           <ellipse cx="120" cy="196" rx="96" ry="12" fill="#1E1633" stroke="#B99AFF" strokeOpacity="0.3" strokeWidth="1.2" />
@@ -107,7 +212,13 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
               <line x1={cx} y1="56" x2={cx} y2="62" stroke="#FFF8FF" strokeWidth="1.4" strokeLinecap="round" />
 
               {!candlesOut ? (
-                <g className="animate-flame">
+                <g
+                  className="animate-flame"
+                  style={{
+                    transform: teddyState === 'BLOWING' ? 'skewX(12deg) scaleY(0.88)' : 'none',
+                    transition: 'transform 0.35s ease-out',
+                  }}
+                >
                   {/* Outer flame glow */}
                   <circle cx={cx} cy="48" r="13" fill="#FDE68A" fillOpacity="0.22" />
                   {/* Flame */}
@@ -156,17 +267,35 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
             exit={{ opacity: 0, y: -12 }}
             className="relative z-10 mt-4 flex flex-col items-center"
           >
-            <p className="mb-6 max-w-md text-sm text-[#B9ADC9] sm:text-base">
-              {celebration.beforeBlowHint}
+            <p className="mb-5 max-w-md text-sm text-[#B9ADC9] sm:text-base">
+              {micStatus === 'listening'
+                ? 'Listening… gently blow toward your microphone to put out the candles!'
+                : micStatus === 'unavailable'
+                  ? 'Microphone unavailable or declined — tap the button below to blow out the candles!'
+                  : celebration.beforeBlowHint}
             </p>
-            <button
-              type="button"
-              onClick={handleBlow}
-              className="glow-button inline-flex min-h-[52px] cursor-pointer items-center gap-3 rounded-full border border-[#F3B6D2]/50 bg-gradient-to-r from-[#B99AFF]/25 via-[#151024]/90 to-[#F3B6D2]/30 px-8 py-3.5 text-sm font-medium tracking-wide text-[#FFF8FF] transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3B6D2] sm:text-base"
-            >
-              <Wind className="h-4 w-4 text-[#F3B6D2]" />
-              <span>{celebration.blowButtonLabel}</span>
-            </button>
+
+            <div className="flex flex-col items-center gap-3 sm:flex-row">
+              <button
+                type="button"
+                onClick={handleBlow}
+                className="glow-button inline-flex min-h-[52px] cursor-pointer items-center gap-3 rounded-full border border-[#F3B6D2]/50 bg-gradient-to-r from-[#B99AFF]/25 via-[#151024]/90 to-[#F3B6D2]/30 px-8 py-3.5 text-sm font-medium tracking-wide text-[#FFF8FF] transition-transform duration-300 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3B6D2] sm:text-base"
+              >
+                <Wind className="h-4 w-4 text-[#F3B6D2]" />
+                <span>{celebration.blowButtonLabel}</span>
+              </button>
+
+              {micStatus !== 'listening' && (
+                <button
+                  type="button"
+                  onClick={enableMicToBlow}
+                  className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-[#B99AFF]/30 bg-[#151024]/80 px-5 py-2.5 text-xs font-medium tracking-wider text-[#B9ADC9] uppercase transition-colors hover:border-[#F3B6D2]/50 hover:text-[#FFF8FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B99AFF]"
+                >
+                  <Mic className="h-3.5 w-3.5 text-[#B99AFF]" />
+                  <span>Use Mic to Blow</span>
+                </button>
+              )}
+            </div>
           </motion.div>
         ) : (
           <motion.div

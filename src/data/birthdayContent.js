@@ -16,10 +16,10 @@ export const birthdayContent = {
   portraitImage: "/images/bestie-portrait.jpg",
   portraitAlt: "Portrait of my best friend smiling warmly",
 
-  // Optional local audio file in /public (e.g. "/music/birthday-melody.mp3").
+  // Optional local audio file in /public (e.g. "/music/dilruba-dilnasheen.wav").
   // Leave as null or empty string to use the built-in gentle Web Audio ambient chime.
-  musicSrc: "",
-  musicLabel: "Midnight Lullaby",
+  musicSrc: "/music/dilruba-dilnasheen.wav",
+  musicLabel: "Dilruba Dilnasheen",
 
   // Section 1: Mysterious Welcome Screen
   welcome: {

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { birthdayContent } from '../data/birthdayContent';
 import BirthdayGreeting from './BirthdayGreeting';
+import TeddyGuide from './TeddyGuide';
 
 /**
  * Section 2: Interactive 3D-style CSS gift box.
@@ -11,12 +12,23 @@ import BirthdayGreeting from './BirthdayGreeting';
  */
 export default function GiftReveal({ onOpenGift }) {
   const [isOpened, setIsOpened] = useState(false);
+  const [showGreeting, setShowGreeting] = useState(false);
+  const timerRef = useRef(null);
   const { gift } = birthdayContent;
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleOpen = () => {
     if (isOpened) return;
     setIsOpened(true);
     onOpenGift?.();
+    timerRef.current = window.setTimeout(() => {
+      setShowGreeting(true);
+    }, 650);
   };
 
   return (
@@ -52,17 +64,24 @@ export default function GiftReveal({ onOpenGift }) {
         )}
       </AnimatePresence>
 
-      {/* 3D CSS Gift Box */}
+      {/* 3D CSS Gift Box + Teddy Guide */}
       <div className="perspective-1000 relative flex flex-col items-center">
-        <button
-          type="button"
-          onClick={handleOpen}
-          disabled={isOpened}
-          aria-label={isOpened ? 'Gift box opened' : 'Open birthday gift box'}
-          className={`group relative flex h-52 w-52 items-center justify-center rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B99AFF] sm:h-60 sm:w-60 ${
-            isOpened ? 'cursor-default' : 'cursor-pointer'
-          }`}
-        >
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-8">
+          <TeddyGuide
+            state={isOpened ? 'CELEBRATING' : 'GIFT'}
+            pointDirection="right"
+            message={isOpened ? 'Yay! Open it goes! ✨' : 'Open your little surprise!'}
+            className="shrink-0"
+          />
+          <button
+            type="button"
+            onClick={handleOpen}
+            disabled={isOpened}
+            aria-label={isOpened ? 'Gift box opened' : 'Open birthday gift box'}
+            className={`group relative flex h-52 w-52 items-center justify-center rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B99AFF] sm:h-60 sm:w-60 ${
+              isOpened ? 'cursor-default' : 'cursor-pointer'
+            }`}
+          >
           {/* Floating glow particles released when opened */}
           {isOpened && (
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -149,7 +168,8 @@ export default function GiftReveal({ onOpenGift }) {
             aria-hidden="true"
             className="pointer-events-none absolute bottom-3 h-4 w-36 rounded-full bg-[#B99AFF]/20 blur-md transition-transform duration-500 group-hover:scale-110"
           />
-        </button>
+          </button>
+        </div>
 
         {!isOpened && (
           <motion.button
@@ -166,7 +186,7 @@ export default function GiftReveal({ onOpenGift }) {
         )}
       </div>
 
-      {isOpened && <BirthdayGreeting />}
+      {showGreeting && <BirthdayGreeting />}
     </section>
   );
 }

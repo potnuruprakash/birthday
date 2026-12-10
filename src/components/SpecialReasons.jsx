@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { birthdayContent } from '../data/birthdayContent';
+import TeddyGuide from './TeddyGuide';
 
 /**
  * Section 4: Seven interactive cards celebrating why she is special.
@@ -10,8 +11,17 @@ import { birthdayContent } from '../data/birthdayContent';
 export default function SpecialReasons() {
   const { reasonsSection } = birthdayContent;
   const [revealedIds, setRevealedIds] = useState(() => new Set([1]));
+  const [teddyCelebrating, setTeddyCelebrating] = useState(false);
+  const reactTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (reactTimerRef.current) window.clearTimeout(reactTimerRef.current);
+    };
+  }, []);
 
   const toggleCard = (id) => {
+    const isOpening = !revealedIds.has(id);
     setRevealedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {
@@ -21,6 +31,14 @@ export default function SpecialReasons() {
       }
       return next;
     });
+
+    if (isOpening) {
+      setTeddyCelebrating(true);
+      if (reactTimerRef.current) window.clearTimeout(reactTimerRef.current);
+      reactTimerRef.current = window.setTimeout(() => {
+        setTeddyCelebrating(false);
+      }, 1100);
+    }
   };
 
   return (
@@ -45,6 +63,17 @@ export default function SpecialReasons() {
         <p className="mt-3 text-sm text-[#B9ADC9] sm:text-base">
           {reasonsSection.subtitle}
         </p>
+        <div className="mt-6 flex justify-center">
+          <TeddyGuide
+            state={teddyCelebrating ? 'CELEBRATING' : 'CARDS'}
+            pointDirection="down"
+            message={
+              teddyCelebrating
+                ? 'Aww, that one is so true! 💗'
+                : 'Tap a card… I have something to tell you!'
+            }
+          />
+        </div>
       </motion.div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
