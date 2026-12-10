@@ -9,7 +9,7 @@ export const birthdayContent = {
   // General Identity
   siteTitle: "A Little World for You",
   tagline: "For the girl who makes life brighter.",
-  recipientName: "Bestie",
+  recipientName: "Pretty Girl",
   senderName: "Your Forever Friend",
 
   // Personal portrait photograph (placed in public/images/bestie-portrait.jpg)
@@ -52,7 +52,7 @@ export const birthdayContent = {
     envelopePrompt: "Tap the seal to open your letter",
     skipTypingLabel: "Read full letter",
     paperTitle: "For You, Always",
-    body: `Dear Bestie,
+    body: `Dear Pretty Girl,
 
 Some people enter our lives and make ordinary days feel special. You are one of those people.
 
@@ -64,7 +64,7 @@ Never doubt how special you are.
 
 Keep smiling, keep shining and never change the beautiful person you are.
 
-Happy Birthday, Bestie! ❤️`,
+Happy Birthday, Pretty Girl! ❤️`,
     signature: "With all my love, always",
   },
 
@@ -219,7 +219,7 @@ Happy Birthday, Bestie! ❤️`,
       "Never stop being the beautiful person you are.",
       "The world is brighter with you in it.",
     ],
-    finalHeadline: "HAPPY BIRTHDAY, BESTIE! ❤️",
+    finalHeadline: "HAPPY BIRTHDAY, KUMARI! ❤️",
     restartButtonLabel: "Experience the Surprise Again",
   },
 };
