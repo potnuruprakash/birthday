@@ -3,6 +3,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import StarfieldCanvas from './components/StarfieldCanvas';
 import ConfettiEffect from './components/ConfettiEffect';
 import MusicController from './components/MusicController';
+import FloralIntro from './components/FloralIntro';
 import WelcomeScreen from './components/WelcomeScreen';
 import GiftReveal from './components/GiftReveal';
 import { birthdayContent } from './data/birthdayContent';
@@ -24,6 +25,7 @@ function SectionDivider() {
 }
 
 export default function App() {
+  const [showFloralIntro, setShowFloralIntro] = useState(true);
   const [hasStarted, setHasStarted] = useState(false);
   const [confettiKey, setConfettiKey] = useState(0);
   const [experienceKey, setExperienceKey] = useState(0);
@@ -50,8 +52,12 @@ export default function App() {
         <ConfettiEffect triggerKey={confettiKey} />
         <MusicController />
 
+        {showFloralIntro && (
+          <FloralIntro onComplete={() => setShowFloralIntro(false)} />
+        )}
+
         <AnimatePresence mode="wait">
-          {!hasStarted ? (
+          {!showFloralIntro && !hasStarted ? (
             <motion.main
               key={`welcome-${experienceKey}`}
               initial={{ opacity: 0 }}
@@ -62,7 +68,7 @@ export default function App() {
             >
               <WelcomeScreen onStart={handleStart} />
             </motion.main>
-          ) : (
+          ) : hasStarted ? (
             <motion.main
               key={`story-${experienceKey}`}
               initial={{ opacity: 0 }}
@@ -99,7 +105,7 @@ export default function App() {
                 {birthdayContent.siteTitle} · Made for {birthdayContent.recipientName}
               </footer>
             </motion.main>
-          )}
+          ) : null}
         </AnimatePresence>
       </div>
     </MotionConfig>
