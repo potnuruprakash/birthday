@@ -30,9 +30,8 @@ export default function BirthdayCake({ onBlowCandles, onRestart }) {
       {/* Ambient celebration glow */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] transition-all duration-1000 ${
-          candlesOut ? 'bg-[#F3B6D2]/22' : 'bg-[#B99AFF]/15'
-        }`}
+        className={`pointer-events-none absolute top-1/2 left-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] transition-all duration-1000 ${candlesOut ? 'bg-[#F3B6D2]/22' : 'bg-[#B99AFF]/15'
+          }`}
       />
 
       <motion.div
